@@ -2,6 +2,8 @@
 
 #include "core/config.h"
 
+#include "libtphd/reloc.h"
+
 #include <coreinit/cache.h>
 #include <stdint.h>
 
@@ -17,10 +19,11 @@ volatile uint8_t g_tphdEasySumoEnabled = 0;
 }
 
 namespace {
-// TPHD v81 RPX addresses and actor field offsets used by the Rollgoal instant win.
+// TPHD RPX addresses (v81 link addresses) and actor field offsets used by the Rollgoal instant win.
 // All three regions share the same executable, so one set of values covers them.
 namespace RollgoalHd {
-constexpr uintptr_t kSearchActor      = 0x02AD72ACu; // fpcM_Search(callback, userData)
+// fpcM_Search(callback, userData). v81 address; v82 sits 4 bytes lower, see TPHD_TEXT().
+inline uintptr_t searchActorAddr() { return TPHD_TEXT(0x02AD72ACu); }
 constexpr uintptr_t kIsBallPredicate  = 0x0253E244u; // matches the FSHOP actor with param 0x23 (the ball)
 constexpr uintptr_t kSetHennaPlaying  = 0x02540660u; // (henna, flag): writes the "round running" byte and
                                                      // runs the side effects that go with it
@@ -66,7 +69,7 @@ extern "C" void tphdRollgoalInstantWinApply(void* henna)
     using SearchFunction = void* (*)(SearchCallback, void*);
     using SetPlayingFunction = void (*)(void*, uint32_t);
 
-    const SearchFunction search = reinterpret_cast<SearchFunction>(kSearchActor);
+    const SearchFunction search = reinterpret_cast<SearchFunction>(searchActorAddr());
     const SearchCallback isBall = reinterpret_cast<SearchCallback>(kIsBallPredicate);
     void* const ball = search(isBall, henna);
     if (!ball)
