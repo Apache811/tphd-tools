@@ -49,6 +49,9 @@ typedef void* (*fpcM_JudgeFunc_t)(void* process, void* context);
 typedef void* (*fpcM_Judge_t)(fpcM_JudgeFunc_t callback, void* context);
 #define fpcM_Judge ((fpcM_Judge_t)TPHD_ADDR_fpcM_Judge)
 
+typedef void* (*fpcM_Search_t)(fpcM_JudgeFunc_t callback, void* context);
+#define fpcM_Search ((fpcM_Search_t)TPHD_ADDR_fpcM_Search)
+
 typedef s32 (*fpcM_Delete_t)(void* process);
 #define fpcM_Delete ((fpcM_Delete_t)TPHD_ADDR_fpcM_Delete)
 

@@ -8,6 +8,7 @@
 #define TPHD_ADDR_fopAcM_SearchByName         0x02ACE424u
 #define TPHD_ADDR_fopAcM_CreateAppend         0x02ACE4ACu
 #define TPHD_ADDR_fpcM_Delete                 0x02AD7078u
+#define TPHD_ADDR_fpcM_Search                 0x02AD72ACu
 #define TPHD_ADDR_fpcLy_CurrentLayer          0x02AD7748u
 #define TPHD_ADDR_fpcM_Judge                  0x02AD7A80u
 #define TPHD_ADDR_fpcSCtRq_Request            0x02AD9B9Cu
@@ -79,6 +80,8 @@
 #define TPHD_ADDR_cBgW_CheckBGround           0x02BEC514u
 
 #define TPHD_ADDR_daHorse_setHorsePosAndAngle 0x02418B00u
+#define TPHD_ADDR_npc_henna_s_koro2ball_sub   0x0253E244u
+#define TPHD_ADDR_npc_henna_setPlaying        0x02540660u
 #define TPHD_ADDR_daAmiShutter_setBaseMtx     0x026B9168u
 
 #define TPHD_DATA_ADDR_z2AudioMgrPtr          0x1028EE90u

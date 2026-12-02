@@ -2,6 +2,10 @@
 
 #include "core/config.h"
 
+#include "d/actor/d_a_mg_fshop.h"
+#include "d/actor/d_a_npc_henna.h"
+#include "f_op/f_op_actor_mng.h"
+
 #include <coreinit/cache.h>
 #include <stdint.h>
 
@@ -16,74 +20,22 @@ volatile uint8_t g_tphdFruitComboKeepEnabled = 0;
 volatile uint8_t g_tphdEasySumoEnabled = 0;
 }
 
-namespace {
-// TPHD v81 RPX addresses and actor field offsets used by the Rollgoal instant win.
-// All three regions share the same executable, so one set of values covers them.
-namespace RollgoalHd {
-constexpr uintptr_t kSearchActor      = 0x02AD72ACu; // fpcM_Search(callback, userData)
-constexpr uintptr_t kIsBallPredicate  = 0x0253E244u; // matches the FSHOP actor with param 0x23 (the ball)
-constexpr uintptr_t kSetHennaPlaying  = 0x02540660u; // (henna, flag): writes the "round running" byte and
-                                                     // runs the side effects that go with it
-
-// Hena actor.
-constexpr uint32_t kHennaCamMode      = 0x756u; // s16, state machine selector
-constexpr uint32_t kHennaStateTimer   = 0x758u; // s16, frame counter of the current state
-constexpr uint32_t kHennaPlaying      = 0x7BDu; // u8, written only through kSetHennaPlaying
-
-// Ball actor.
-constexpr uint32_t kBallResultState   = 0x56Bu; // s8, 0 rolling, 1 fell, 2 round already resolved
-
-// Value the game itself writes when the ball reaches the goal with every path section visited.
-// Note: reaching the goal with unvisited sections instead sets health = 3 and cam_mode = 0x49,
-// which makes Hena say the player cheated. That is the opposite of what this cheat wants.
-constexpr int16_t kCamModeWin         = 0x4Cu;
-constexpr int8_t  kBallResolved       = 2;
-
-template <typename T>
-inline volatile T& field(void* object, uint32_t offset)
+// Called once per round, right after the timer starts. Replays what the ball does when it
+// reaches the goal with every path section visited, so Hena's own win handling does the rest.
+extern "C" void tphdRollgoalInstantWinApply(npc_henna_class* henna)
 {
-    return *reinterpret_cast<volatile T*>(static_cast<uint8_t*>(object) + offset);
-}
-} // namespace RollgoalHd
-} // namespace
-
-// Called once per round, right after the timer starts and Hena marks the round as running.
-// It reproduces the exact state change the ball performs when it reaches the goal
-// (see the win branch of the ball's Execute), so Hena's own win handling does the rest:
-// stop the timer, play the jingle, pay the reward and unlock the next level.
-extern "C" void tphdRollgoalInstantWinApply(void* henna)
-{
-    using namespace RollgoalHd;
-
-    if (!g_tphdRollgoalInstantWinEnabled || !henna)
+    if (!g_tphdRollgoalInstantWinEnabled || !henna || !henna->playing)
         return;
 
-    // Only act on a round that is actually running.
-    if (field<uint8_t>(henna, kHennaPlaying) == 0)
+    auto* const ball =
+        static_cast<fshop_class*>(fpcM_Search(npc_henna_s_koro2ball_sub, henna));
+    if (!ball || ball->ball_state != fshop_BALL_STATE_ROLLING)
         return;
 
-    using SearchCallback = void* (*)(void*, void*);
-    using SearchFunction = void* (*)(SearchCallback, void*);
-    using SetPlayingFunction = void (*)(void*, uint32_t);
-
-    const SearchFunction search = reinterpret_cast<SearchFunction>(kSearchActor);
-    const SearchCallback isBall = reinterpret_cast<SearchCallback>(kIsBallPredicate);
-    void* const ball = search(isBall, henna);
-    if (!ball)
-        return;
-
-    // Do not resolve a round twice.
-    if (field<int8_t>(ball, kBallResultState) != 0)
-        return;
-
-    field<int16_t>(henna, kHennaCamMode)    = kCamModeWin;
-    field<int16_t>(henna, kHennaStateTimer) = 0;
-
-    // Must go through the game function: it clears the running flag and also performs
-    // the related teardown, which a plain byte write would skip.
-    reinterpret_cast<SetPlayingFunction>(kSetHennaPlaying)(henna, 0);
-
-    field<int8_t>(ball, kBallResultState) = kBallResolved;
+    henna->cam_mode = npc_henna_CAM_MODE_ROLLGOAL_WIN;
+    henna->state_timer = 0;
+    npc_henna_setPlaying(henna, 0);
+    ball->ball_state = fshop_BALL_STATE_RESOLVED;
 }
 
 namespace {

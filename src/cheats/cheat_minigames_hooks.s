@@ -207,6 +207,7 @@ tphdRollgoalInstantWinStartHook:
     addi 1, 1, 0xF0
     blr
 .size tphdRollgoalInstantWinStartHook, .-tphdRollgoalInstantWinStartHook
+
 .global tphdFruitComboKeepHook
 .type tphdFruitComboKeepHook, @function
 tphdFruitComboKeepHook:
