@@ -7,9 +7,10 @@
 
 #define dItem_NONE 0xFFu
 
-#define dItem_NORMAL_BOMB 0x70u
-#define dItem_WATER_BOMB  0x71u
-#define dItem_POKE_BOMB   0x72u
+#define dItem_NORMAL_BOMB	0x70u
+#define dItem_WATER_BOMB	0x71u
+#define dItem_POKE_BOMB		0x72u
+#define dItem_BOMB_BAG_LV2	0x4Fu
 
 typedef u16 (*dSv_getRupeeMax_t)(const dSv_player_status_a_c* status);
 #define dSv_getRupeeMax ((dSv_getRupeeMax_t)TPHD_ADDR_dSv_getRupeeMax)

@@ -102,8 +102,7 @@ static void infiniteAmmo()
     volatile dSv_player_item_max_c* max = dComIfGs_getItemMax();
     record->mArrowNum = max->mItemMax[dSv_MAX_ARROW];
 
-    // Giant Bomb Bag: dItemNo_BOMB_BAG_LV2_e
-    const u8 bombCapacityMultiplier = dComIfGs_isItemFirstBit(0x4Fu) ? 2u : 1u;
+    const u8 bombCapacityMultiplier = dComIfGs_isItemFirstBit(dItem_BOMB_BAG_LV2) ? 2u : 1u;
 
     for (int bag = 0; bag < 3; ++bag) {
         const u8 item = dComIfGs_getItem()->mItems[dSv_BOMB_SLOT_FIRST + bag];
