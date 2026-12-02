@@ -2,6 +2,10 @@
 
 #include "core/config.h"
 
+#include "d/actor/d_a_mg_fshop.h"
+#include "d/actor/d_a_npc_henna.h"
+#include "f_op/f_op_actor_mng.h"
+
 #include <coreinit/cache.h>
 #include <stdint.h>
 
@@ -11,8 +15,27 @@ volatile uint8_t g_tphdBoatNoPointLossEnabled = 0;
 volatile uint8_t g_tphdBoatPointMultiplier = 1;
 volatile uint8_t g_tphdFreezeTimerEnabled = 0;
 volatile uint8_t g_tphdGoatInstantWinEnabled = 0;
+volatile uint8_t g_tphdRollgoalInstantWinEnabled = 0;
 volatile uint8_t g_tphdFruitComboKeepEnabled = 0;
 volatile uint8_t g_tphdEasySumoEnabled = 0;
+}
+
+// Called once per round, right after the timer starts. Replays what the ball does when it
+// reaches the goal with every path section visited, so Hena's own win handling does the rest.
+extern "C" void tphdRollgoalInstantWinApply(npc_henna_class* henna)
+{
+    if (!g_tphdRollgoalInstantWinEnabled || !henna || !henna->playing)
+        return;
+
+    auto* const ball =
+        static_cast<fshop_class*>(fpcM_Search(npc_henna_s_koro2ball_sub, henna));
+    if (!ball || ball->ball_state != fshop_BALL_STATE_ROLLING)
+        return;
+
+    henna->cam_mode = npc_henna_CAM_MODE_ROLLGOAL_WIN;
+    henna->state_timer = 0;
+    npc_henna_setPlaying(henna, 0);
+    ball->ball_state = fshop_BALL_STATE_RESOLVED;
 }
 
 namespace {
@@ -90,6 +113,7 @@ static const Entry kEntries[TOGGLE_COUNT] = {
     { "STAR Game Instant Win",         "gameplay.minigames.star_instant_win", "gameStarInstantWin" },
     { "Rapids Ride Never Lose Points", "gameplay.minigames.rapids_no_loss",   "gameRapidsNoLoss" },
     { "Goat Herding Instant Win",      "gameplay.minigames.goat_instant_win", "gameGoatInstantWin" },
+    { "Rollgoal Instant Win",          "gameplay.minigames.rollgoal_instant_win", "gameRollgoalInstantWin" },
     { "Fruit Combo Always Doubles",    "gameplay.minigames.fruit_combo_keep", "gameFruitComboKeep" },
     { "Easy Sumo Wrestling",           "gameplay.minigames.easy_sumo",        "gameEasySumo" },
     { "Freeze Timers",                 "gameplay.minigames.freeze_timers",    "gameFreezeTimers" },
@@ -131,6 +155,7 @@ void Tick(bool overlayHoldingPlay)
     publish(&g_tphdBoatNoPointLossEnabled, s_enabled[RAPIDS_NO_LOSS] ? 1 : 0);
     publish(&g_tphdBoatPointMultiplier, (uint8_t)s_rapidsMultiplier);
     publish(&g_tphdGoatInstantWinEnabled, s_enabled[GOAT_INSTANT_WIN] ? 1 : 0);
+    publish(&g_tphdRollgoalInstantWinEnabled, s_enabled[ROLLGOAL_INSTANT_WIN] ? 1 : 0);
     publish(&g_tphdFruitComboKeepEnabled, s_enabled[FRUIT_COMBO_KEEP] ? 1 : 0);
     publish(&g_tphdEasySumoEnabled, s_enabled[EASY_SUMO] ? 1 : 0);
 #ifdef TPHD_TOOLS_EXPERIMENTAL

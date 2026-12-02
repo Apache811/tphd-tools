@@ -9,6 +9,8 @@
 #include "c/c_damagereaction.h"
 #include "d/actor/d_a_alink.h"
 #include "d/actor/d_a_horse.h"
+#include "d/actor/d_a_mg_fshop.h"
+#include "d/actor/d_a_npc_henna.h"
 #include "d/actor/d_a_obj_amiShutter.h"
 #include "d/actor/d_a_player.h"
 #include "d/d_cam_param.h"
